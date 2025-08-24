@@ -1,0 +1,129 @@
+/*
+ * user_app.c
+ *
+ *      Author: Nghia Hoang
+ */
+
+#include "stdio.h"
+#include "../user_lib.h"
+#include "led_7_seg_app/led_7_seg_app.h"
+#include "tca9555_app/tca9555_app.h"
+#include "lcd_app/lcd_app.h"
+
+
+
+/******************************************************************/
+
+/**
+ * BUTTON
+ */
+typedef struct {
+    union {
+        struct {
+            PortPin_Map *RESET;
+            PortPin_Map *MAIN;
+            PortPin_Map *CMAIN;
+            PortPin_Map *PEU;
+            PortPin_Map *PED;
+            PortPin_Map *PPD;
+            PortPin_Map *PPU;
+        };
+        PortPin_Map *all_pins[7]; // 3 control + 8 data = 11 pins
+    };
+} Button_Pin_TypeDef;
+
+Button_Pin_TypeDef button_pin_map = {
+		.RESET = 	&(PortPin_Map){ .tca_port = TCA9555_PORT_1, .tca_pin = TCA9555_PIN_0 },
+		.MAIN = 	&(PortPin_Map){ .tca_port = TCA9555_PORT_1, .tca_pin = TCA9555_PIN_1 },
+		.CMAIN = 	&(PortPin_Map){ .tca_port = TCA9555_PORT_1, .tca_pin = TCA9555_PIN_2 },
+		.PEU = 		&(PortPin_Map){ .tca_port = TCA9555_PORT_1, .tca_pin = TCA9555_PIN_3 },
+		.PED = 		&(PortPin_Map){ .tca_port = TCA9555_PORT_1, .tca_pin = TCA9555_PIN_4 },
+		.PPD = 		&(PortPin_Map){ .tca_port = TCA9555_PORT_1, .tca_pin = TCA9555_PIN_5 },
+		.PPU = 		&(PortPin_Map){ .tca_port = TCA9555_PORT_1, .tca_pin = TCA9555_PIN_6 },
+};
+
+bool button_pin_init(button_pin_t pin, bool active_low)
+{
+
+}
+
+bool button_pin_read(button_pin_t pin)
+{
+
+}
+
+//uint32_t get_system_time_ms(void)
+//{
+//	return reg_system_tick/SYSTEM_TIMER_TICK_1MS;
+//}
+
+/*****************************************************************/
+
+/**
+ * App
+ */
+void user_app_init(void);
+void user_app_loop(void);
+extern led7seg_shared_data_t led7seg_data;
+extern lcd_shared_data_t lcd_data;
+
+void user_app_run(void)
+{
+	printf("user_app_run start\n");
+
+//	gpio_function_en(GPIO_PA5);
+//	gpio_set_output(GPIO_PA5, 1); 			//enable output
+//	gpio_set_input(GPIO_PA5, 0);			//disable input
+//	gpio_set_up_down_res(GPIO_PA5, GPIO_PIN_PULLUP_10K);
+//	gpio_set_level(GPIO_PA5, 1);
+
+//	gpio_function_en(GPIO_PA6);
+//	gpio_set_output(GPIO_PA6, 1); 			//enable output
+//	gpio_set_input(GPIO_PA6, 0);			//disable input
+//	gpio_set_up_down_res(GPIO_PA6, GPIO_PIN_PULLUP_10K);
+//	gpio_set_level(GPIO_PA6, 0);
+
+	gpio_function_en(GPIO_PC0);
+	gpio_set_output(GPIO_PC0, 1); 			//enable output
+	gpio_set_input(GPIO_PC0, 0);			//disable input
+	gpio_set_up_down_res(GPIO_PC0, GPIO_PIN_PULLUP_10K);
+	gpio_set_level(GPIO_PC0, 1);
+
+	user_led_7_seg_app_init();
+	user_tca9555_app_init();
+	user_lcd_app_init();
+	char line1[] = {"line1 135678       "};
+	char line2[] = {"line2 135678       "};
+
+	memcpy(lcd_data.display.line1, line1, 16);
+	memcpy(lcd_data.display.line2, line2, 16);
+
+	led7seg_data.value =0;
+	led7seg_data.value_err = 0;
+	char i = 0x30;
+	while(1)
+	{
+		delay_ms(3000);
+		if(led7seg_data.print_err){
+			led7seg_data.print_err = 0;
+			led7seg_data.value_err++;
+		}
+		else
+		{
+			led7seg_data.print_err = 1;
+			led7seg_data.value++;
+		}
+		lcd_data.display.line1[12]= i++;
+		lcd_data.display.line2[15]= i++;
+		if(i > 0x39)
+		{
+			i = 0x30;
+		}
+		user_led_7_seg_app_task();
+		user_lcd_app_task();
+	}
+
+}
+
+
+
