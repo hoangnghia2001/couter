@@ -11,7 +11,7 @@
  * i2c and tca9555
  */
 /* I2C Clock */
-#define I2C_CLOCK					100000//400K
+#define I2C_CLOCK					1000000//400K
 
 /* I2C slave ID */
 #define I2C_SLAVE_ID				0x20

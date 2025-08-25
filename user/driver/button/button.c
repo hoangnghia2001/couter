@@ -28,7 +28,7 @@ static void button_trigger_event(uint8_t button_id, button_event_t event, uint32
 // =============================================================================
 
 bool button_manager_init(const button_hal_t *hal) {
-    if (!hal || !hal->button_pin_init || !hal->button_pin_read || !hal->get_system_time_ms) {
+    if (!hal || !hal->button_pin_init_all || !hal->button_pin_init || !hal->button_pin_read || !hal->get_system_time_ms) {
         return false;
     }
 
@@ -38,7 +38,7 @@ bool button_manager_init(const button_hal_t *hal) {
     // Copy HAL functions
     g_button_manager.hal = *hal;
     g_button_manager.initialized = true;
-
+    g_button_manager.hal.button_pin_init_all();
     printf("[BTN_MGR] Initialized with HAL\n");
     return true;
 }
@@ -183,7 +183,7 @@ bool button_add_hold_level(uint8_t button_id,
     btn->hold_levels[level].enabled = true;
     btn->hold_level_count++;
 
-    printf("[BTN] Added hold level %d for button %d: %dms\n",
+    printf("[BTN] Added hold level %d for button %d: %d ms\n",
            level, button_id, hold_time_ms);
 
     return true;

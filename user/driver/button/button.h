@@ -10,6 +10,8 @@
  * - Configurable hold levels (1s, 2s, 3s, etc.)
  * - Press, release, click, and hold events
  * - Debounce filtering
+ * - Multi-click detection (single, double, triple, etc.)
+ * - Configurable multi-click timeout
  */
 
 #ifndef BUTTON_H
@@ -28,7 +30,7 @@ extern "C" {
 
 #define MAX_BUTTONS         16       ///< Maximum number of buttons supported
 #define MAX_HOLD_LEVELS     5       ///< Maximum hold levels per button
-#define DEFAULT_DEBOUNCE_TIME   50  ///< Default debounce time (ms)
+#define DEFAULT_DEBOUNCE_TIME   20  ///< Default debounce time (ms)
 #define DEFAULT_CLICK_TIMEOUT   500 ///< Default click timeout (ms)
 
 // =============================================================================
@@ -88,6 +90,8 @@ typedef enum {
  * @brief Hardware abstraction layer configuration
  */
 typedef struct {
+
+	void (*button_pin_init_all)(void);
     /**
      * @brief Initialize button pin
      * @param pin GPIO pin number
